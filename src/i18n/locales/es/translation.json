@@ -79,6 +79,7 @@
       "recordingNow": "Esta reunión se está grabando. Se transcribirá cuando la detengas.",
       "queued": "Esperando para transcribir.",
       "failed": "La transcripción falló.",
+      "retranscribeFailed": "La última transcripción falló. Esta transcripción es la anterior.",
       "retry": "Reintentar",
       "notTranscribed": "Aún sin transcribir.",
       "transcribe": "Transcribir",

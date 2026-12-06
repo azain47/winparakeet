@@ -79,6 +79,7 @@
       "recordingNow": "Cuộc họp này đang được ghi âm. Cuộc họp sẽ được chép lời khi bạn dừng.",
       "queued": "Đang chờ chép lời.",
       "failed": "Chép lời thất bại.",
+      "retranscribeFailed": "Lần chép lời gần nhất thất bại. Đây là bản chép lời trước đó.",
       "retry": "Thử lại",
       "notTranscribed": "Chưa được chép lời.",
       "transcribe": "Chép lời",

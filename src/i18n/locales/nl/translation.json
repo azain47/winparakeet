@@ -79,6 +79,7 @@
       "recordingNow": "Deze vergadering wordt opgenomen. Ze wordt getranscribeerd zodra je stopt.",
       "queued": "Wacht op transcriptie.",
       "failed": "Transcriptie mislukt.",
+      "retranscribeFailed": "De laatste transcriptie is mislukt. Dit is de vorige transcriptie.",
       "retry": "Opnieuw proberen",
       "notTranscribed": "Nog niet getranscribeerd.",
       "transcribe": "Transcriberen",

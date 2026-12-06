@@ -79,6 +79,7 @@
       "recordingNow": "正在录制此会议，停止后将进行转录。",
       "queued": "等待转录。",
       "failed": "转录失败。",
+      "retranscribeFailed": "上次转录失败。这是之前的转录。",
       "retry": "重试",
       "notTranscribed": "尚未转录。",
       "transcribe": "转录",

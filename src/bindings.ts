@@ -1630,7 +1630,8 @@ title: string; started_at: number; duration_ms: number; status: MeetingStatus;
  */
 progress: number | null; 
 /**
- * Why the last transcription failed, while `status` is `failed`.
+ * Why the last transcription failed: while `status` is `failed`, or
+ * `ready` with the transcript from before it.
  */
 error: string | null; 
 /**

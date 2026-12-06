@@ -79,6 +79,7 @@
       "recordingNow": "Tato schůzka se nahrává. Po zastavení se přepíše.",
       "queued": "Čeká na přepis.",
       "failed": "Přepis selhal.",
+      "retranscribeFailed": "Poslední přepis selhal. Toto je předchozí přepis.",
       "retry": "Zkusit znovu",
       "notTranscribed": "Zatím nepřepsáno.",
       "transcribe": "Přepsat",

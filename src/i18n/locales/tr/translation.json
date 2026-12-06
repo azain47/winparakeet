@@ -79,6 +79,7 @@
       "recordingNow": "Bu toplantı kaydediliyor. Kaydı durdurduğunuzda yazıya dökülecek.",
       "queued": "Yazıya dökülmeyi bekliyor.",
       "failed": "Yazıya dökme başarısız oldu.",
+      "retranscribeFailed": "Son yazıya dökme başarısız oldu. Bu transkript öncekinden kalma.",
       "retry": "Tekrar dene",
       "notTranscribed": "Henüz yazıya dökülmedi.",
       "transcribe": "Yazıya dök",

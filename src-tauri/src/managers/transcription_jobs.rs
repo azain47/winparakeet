@@ -397,11 +397,9 @@ impl TranscriptionJobManager {
         for meeting in meetings {
             if let Err(e) = self.enqueue_meeting(meeting.id, None) {
                 warn!("Meeting {} can't be transcribed: {}", meeting.id, e);
-                let _ = self.meetings().set_status(
-                    meeting.id,
-                    MeetingStatus::Failed,
-                    Some(&e.to_string()),
-                );
+                let _ = self
+                    .meetings()
+                    .transcription_failed(meeting.id, &e.to_string());
             }
         }
     }
@@ -659,9 +657,7 @@ impl TranscriptionJobManager {
                 }
                 Err(e) => {
                     warn!("Transcription of meeting {} failed: {}", id, e);
-                    store
-                        .set_status(id, MeetingStatus::Failed, Some(&e.to_string()))
-                        .map(|_| ())
+                    store.transcription_failed(id, &e.to_string()).map(|_| ())
                 }
             };
             if let Err(e) = saved {

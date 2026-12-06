@@ -79,6 +79,7 @@
       "recordingNow": "This meeting is being recorded. It'll be transcribed when you stop.",
       "queued": "Waiting to transcribe.",
       "failed": "Transcription failed.",
+      "retranscribeFailed": "The last transcription failed. This transcript is from before.",
       "retry": "Retry",
       "notTranscribed": "Not transcribed yet.",
       "transcribe": "Transcribe",

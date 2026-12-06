@@ -79,6 +79,7 @@
       "recordingNow": "To spotkanie jest nagrywane. Transkrypcja nastąpi po zatrzymaniu.",
       "queued": "Oczekuje na transkrypcję.",
       "failed": "Transkrypcja nie powiodła się.",
+      "retranscribeFailed": "Ostatnia transkrypcja nie powiodła się. To jest wcześniejsza transkrypcja.",
       "retry": "Spróbuj ponownie",
       "notTranscribed": "Jeszcze bez transkrypcji.",
       "transcribe": "Transkrybuj",

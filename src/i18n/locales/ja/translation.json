@@ -79,6 +79,7 @@
       "recordingNow": "この会議は録音中です。停止すると文字起こしされます。",
       "queued": "文字起こしを待機中です。",
       "failed": "文字起こしに失敗しました。",
+      "retranscribeFailed": "前回の文字起こしに失敗しました。これは以前の文字起こしです。",
       "retry": "再試行",
       "notTranscribed": "まだ文字起こしされていません。",
       "transcribe": "文字起こし",

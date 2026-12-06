@@ -79,6 +79,7 @@
       "recordingNow": "Mötet spelas in. Det transkriberas när du stoppar.",
       "queued": "Väntar på transkribering.",
       "failed": "Transkriberingen misslyckades.",
+      "retranscribeFailed": "Den senaste transkriberingen misslyckades. Det här är den tidigare transkriptionen.",
       "retry": "Försök igen",
       "notTranscribed": "Inte transkriberad ännu.",
       "transcribe": "Transkribera",

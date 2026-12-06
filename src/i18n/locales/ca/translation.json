@@ -79,6 +79,7 @@
       "recordingNow": "S'està enregistrant aquesta reunió. Es transcriurà quan l'aturis.",
       "queued": "Esperant per transcriure.",
       "failed": "La transcripció ha fallat.",
+      "retranscribeFailed": "L'última transcripció ha fallat. Aquesta transcripció és l'anterior.",
       "retry": "Torna-ho a provar",
       "notTranscribed": "Encara no s'ha transcrit.",
       "transcribe": "Transcriu",

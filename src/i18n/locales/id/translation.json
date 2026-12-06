@@ -79,6 +79,7 @@
       "recordingNow": "Rapat ini sedang direkam. Rapat akan ditranskripsikan saat Anda menghentikannya.",
       "queued": "Menunggu untuk ditranskripsikan.",
       "failed": "Transkripsi gagal.",
+      "retranscribeFailed": "Transkripsi terakhir gagal. Transkripsi ini adalah versi sebelumnya.",
       "retry": "Coba lagi",
       "notTranscribed": "Belum ditranskripsikan.",
       "transcribe": "Transkripsikan",

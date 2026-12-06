@@ -60,9 +60,10 @@ pub enum MeetingStatus {
     Queued,
     /// Being transcribed; `progress` says how far.
     Transcribing,
-    /// Transcribed.
+    /// Transcribed. `error` is set when a later transcription failed: the
+    /// transcript is the one from before it.
     Ready,
-    /// The last transcription failed; a transcript from before, if any, stays.
+    /// The transcription failed and there is no transcript.
     Failed,
 }
 
@@ -141,7 +142,8 @@ pub struct Meeting {
     pub status: MeetingStatus,
     /// 0-100 while `transcribing`, otherwise `null`.
     pub progress: Option<u8>,
-    /// Why the last transcription failed, while `status` is `failed`.
+    /// Why the last transcription failed: while `status` is `failed`, or
+    /// `ready` with the transcript from before it.
     pub error: Option<String>,
     /// The model the current transcript was made with; `null` before one is.
     pub model_id: Option<String>,
@@ -296,6 +298,13 @@ impl MeetingStore {
             progress: Mutex::new(HashMap::new()),
         };
         store.connection()?.execute_batch(MEETINGS_TABLE)?;
+        // Before 0.1.3 a failed re-transcription left a transcribed meeting
+        // `failed`.
+        store.connection()?.execute(
+            "UPDATE meetings SET status = 'ready'
+             WHERE status = 'failed' AND transcribed_at IS NOT NULL",
+            [],
+        )?;
         Ok(store)
     }
 
@@ -560,6 +569,30 @@ impl MeetingStore {
             return Err(anyhow!("Meeting {} not found", id));
         }
         self.upserted(id)
+    }
+
+    /// The meeting's transcription failed: a meeting with a transcript from
+    /// before stays `ready`, one without is `failed`. Either way it keeps
+    /// the error.
+    pub fn transcription_failed(&self, id: i64, error: &str) -> Result<Meeting> {
+        self.progress
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .remove(&id);
+        let updated = Self::fail_with_conn(&self.connection()?, id, error)?;
+        if updated == 0 {
+            return Err(anyhow!("Meeting {} not found", id));
+        }
+        self.upserted(id)
+    }
+
+    fn fail_with_conn(conn: &Connection, id: i64, error: &str) -> Result<usize> {
+        Ok(conn.execute(
+            "UPDATE meetings SET error = ?2,
+             status = CASE WHEN transcribed_at IS NULL THEN 'failed' ELSE 'ready' END
+             WHERE id = ?1",
+            params![id, error],
+        )?)
     }
 
     /// Reports how far the meeting's transcription is.
@@ -907,6 +940,34 @@ mod tests {
             end_ms,
             text: "hi".into(),
         }
+    }
+
+    #[test]
+    fn a_failed_transcription_keeps_a_transcript_from_before_ready() {
+        let conn = conn();
+        let status = |id: i64| -> (String, Option<String>) {
+            conn.query_row(
+                "SELECT status, error FROM meetings WHERE id = ?1",
+                params![id],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .unwrap()
+        };
+        let fresh = insert(&conn, 1, MeetingStatus::Transcribing);
+        let transcribed = insert(&conn, 2, MeetingStatus::Transcribing);
+        conn.execute(
+            "UPDATE meetings SET transcribed_at = 5 WHERE id = ?1",
+            params![transcribed],
+        )
+        .unwrap();
+
+        MeetingStore::fail_with_conn(&conn, fresh, "no model").unwrap();
+        MeetingStore::fail_with_conn(&conn, transcribed, "no model").unwrap();
+        assert_eq!(status(fresh), ("failed".into(), Some("no model".into())));
+        assert_eq!(
+            status(transcribed),
+            ("ready".into(), Some("no model".into()))
+        );
     }
 
     #[test]

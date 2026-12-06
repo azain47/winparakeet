@@ -79,6 +79,7 @@
       "recordingNow": "Mødet bliver optaget. Det transskriberes, når du stopper.",
       "queued": "Venter på transskription.",
       "failed": "Transskriptionen mislykkedes.",
+      "retranscribeFailed": "Den seneste transskription mislykkedes. Denne transskription er den tidligere.",
       "retry": "Prøv igen",
       "notTranscribed": "Ikke transskriberet endnu.",
       "transcribe": "Transskribér",

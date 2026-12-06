@@ -79,6 +79,7 @@
       "recordingNow": "Cette réunion est en cours d'enregistrement. Elle sera transcrite lorsque vous l'arrêterez.",
       "queued": "En attente de transcription.",
       "failed": "La transcription a échoué.",
+      "retranscribeFailed": "La dernière transcription a échoué. Cette transcription est la précédente.",
       "retry": "Réessayer",
       "notTranscribed": "Pas encore transcrit.",
       "transcribe": "Transcrire",

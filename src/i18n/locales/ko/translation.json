@@ -79,6 +79,7 @@
       "recordingNow": "이 회의를 녹음하고 있습니다. 녹음을 중지하면 전사됩니다.",
       "queued": "전사 대기 중입니다.",
       "failed": "전사에 실패했습니다.",
+      "retranscribeFailed": "마지막 전사에 실패했습니다. 이 전사 내용은 이전 것입니다.",
       "retry": "다시 시도",
       "notTranscribed": "아직 전사되지 않았습니다.",
       "transcribe": "전사",

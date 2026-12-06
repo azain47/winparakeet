@@ -79,6 +79,7 @@
       "recordingNow": "Dieses Meeting wird aufgenommen. Es wird transkribiert, sobald du die Aufnahme beendest.",
       "queued": "Wartet auf Transkription.",
       "failed": "Transkription fehlgeschlagen.",
+      "retranscribeFailed": "Die letzte Transkription ist fehlgeschlagen. Hier siehst du die vorherige.",
       "retry": "Erneut versuchen",
       "notTranscribed": "Noch nicht transkribiert.",
       "transcribe": "Transkribieren",

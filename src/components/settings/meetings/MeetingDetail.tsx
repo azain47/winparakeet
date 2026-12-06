@@ -626,6 +626,29 @@ export const MeetingDetail: React.FC<MeetingDetailProps> = ({
         )}
       </Banner>
     );
+  } else if (meeting.status === "ready" && meeting.error) {
+    banner = (
+      <Banner
+        tone="warning"
+        action={
+          audioKept && (
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={busy}
+              onClick={transcribe}
+            >
+              {t("meetings.detail.retry")}
+            </Button>
+          )
+        }
+      >
+        <p className="font-medium">{t("meetings.detail.retranscribeFailed")}</p>
+        <p className="mt-0.5 text-xs text-ink-2 select-text break-words">
+          {meeting.error}
+        </p>
+      </Banner>
+    );
   } else if (meeting.status === "recorded") {
     banner = (
       <Banner
