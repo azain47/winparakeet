@@ -73,6 +73,9 @@ pub enum Response {
     },
     Loaded(LoadedInfo),
     Transcript(Transcript),
+    /// The model stopped before the end of the audio: it hit its generation
+    /// budget or began repeating itself. Carries what it decoded until then.
+    CutOff(Transcript),
     Fed {
         update: StreamUpdate,
         /// Present only when the committed or tentative text changed.

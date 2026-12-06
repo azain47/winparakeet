@@ -16,7 +16,7 @@ use std::path::Path;
 use std::sync::mpsc;
 use std::thread;
 use transcribe_cpp::{
-    Backend, BackendMask, DeviceType, Feature, Model, ModelOptions, Session, Stream,
+    Backend, BackendMask, DeviceType, Error, Feature, Model, ModelOptions, Session, Stream,
 };
 
 /// Prefix on worker log lines so the parent can tell them apart from raw
@@ -117,6 +117,19 @@ pub fn run() -> i32 {
                     inject_fault("run", info.on_gpu);
                     match session.run(&pcm, &options) {
                         Ok(transcript) => Response::Transcript(transcript),
+                        Err(
+                            Error::OutputTruncated {
+                                message,
+                                partial: Some(partial),
+                            }
+                            | Error::OutputRepetition {
+                                message,
+                                partial: Some(partial),
+                            },
+                        ) => {
+                            warn!("The model cut its output off: {}", message);
+                            Response::CutOff(*partial)
+                        }
                         Err(e) => Response::Error(e.to_string()),
                     }
                 }

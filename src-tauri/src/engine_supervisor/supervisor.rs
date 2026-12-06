@@ -14,6 +14,7 @@
 //! [`Backend::Cpu`] (the user's choice, or a fallback after a GPU failure),
 //! or the host must not use the GPU at all.
 
+use super::cut_off::{self, Piece};
 use super::protocol::{
     encode_message, read_message, DeviceInfo, DeviceSelector, LoadedInfo, Request, Response,
 };
@@ -636,6 +637,13 @@ fn unexpected(response: &Response) -> Failure {
     ))
 }
 
+/// How one run ended.
+enum Run {
+    Whole(Transcript),
+    /// The model stopped early; what it decoded until then.
+    CutOff(Transcript),
+}
+
 // --- Owner thread ---------------------------------------------------------
 
 struct ActiveStream {
@@ -908,14 +916,75 @@ impl Owner {
         result
     }
 
-    /// Retry once after a crash or hang, on CPU if it happened on the GPU.
-    /// Not after a hang on CPU, and never for an explicitly chosen device.
     fn transcribe(
         &mut self,
         pcm: &[f32],
         run: &RunOptions,
         epoch: u64,
     ) -> Result<Transcript, EngineError> {
+        let mut pieces = Vec::new();
+        self.transcribe_piece(pcm, 0, run, epoch, &mut pieces)?;
+        Ok(match <[Piece; 1]>::try_from(pieces) {
+            Ok([whole]) => whole.transcript,
+            Err(parts) => cut_off::merge(parts),
+        })
+    }
+
+    /// Transcribes `pcm`, which starts `offset` samples into the audio asked
+    /// for, onto `pieces`. A run the model cut off is run again as two
+    /// halves; audio too short to cut keeps what was decoded, so one stretch
+    /// the model can't get through never loses the rest.
+    fn transcribe_piece(
+        &mut self,
+        pcm: &[f32],
+        offset: usize,
+        run: &RunOptions,
+        epoch: u64,
+        pieces: &mut Vec<Piece>,
+    ) -> Result<(), EngineError> {
+        let transcript = match self.run_once(pcm, run, epoch)? {
+            Run::Whole(transcript) => transcript,
+            Run::CutOff(partial) => {
+                let secs = pcm.len() as f32 / 16_000.0;
+                match cut_off::split_point(pcm) {
+                    Some(cut) => {
+                        warn!(
+                            "The model cut its output off on {:.1}s of audio; running it again in two parts",
+                            secs
+                        );
+                        debug!("Cut-off output dropped: {:?}", partial.text);
+                        self.transcribe_piece(&pcm[..cut], offset, run, epoch, pieces)?;
+                        return self.transcribe_piece(
+                            &pcm[cut..],
+                            offset + cut,
+                            run,
+                            epoch,
+                            pieces,
+                        );
+                    }
+                    None => {
+                        warn!(
+                            "The model cut its output off on {:.1}s of audio; keeping what it decoded",
+                            secs
+                        );
+                        debug!("Cut-off output kept: {:?}", partial.text);
+                        partial
+                    }
+                }
+            }
+        };
+        pieces.push(Piece {
+            offset,
+            len: pcm.len(),
+            transcript,
+        });
+        Ok(())
+    }
+
+    /// One run. Retried once after a crash or hang, on CPU if it happened on
+    /// the GPU; not after a hang on CPU, and never for an explicitly chosen
+    /// device.
+    fn run_once(&mut self, pcm: &[f32], run: &RunOptions, epoch: u64) -> Result<Run, EngineError> {
         // A stream left open would make the worker refuse the run.
         self.end_stream();
         let request = Request::Run {
@@ -931,7 +1000,8 @@ impl Owner {
             self.ensure_worker()?;
             let deadline = self.deadlines().run(pcm.len());
             match self.call_work(&request, Some(pcm), deadline, epoch) {
-                Ok(Response::Transcript(transcript)) => return Ok(transcript),
+                Ok(Response::Transcript(transcript)) => return Ok(Run::Whole(transcript)),
+                Ok(Response::CutOff(partial)) => return Ok(Run::CutOff(partial)),
                 Ok(other) => return Err(unexpected(&other).into()),
                 Err(failure) if failure.worker_lost() => {
                     let on_gpu = self.worker_lost("transcription", &failure);
