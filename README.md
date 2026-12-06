@@ -15,6 +15,7 @@ WinParakeet is built on [Handy](https://github.com/cjpais/Handy) by CJ Pais and 
 
 - Hold or tap a shortcut, speak, and the text is pasted where your cursor is.
 - Local models through [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp) (ggml/GGUF): NVIDIA Parakeet TDT v3 and v2, Whisper, Moonshine, SenseVoice and more, with Vulkan GPU acceleration.
+- Beyond the built-in list, a search on the Models page can also be run on **Hugging Face**. Each repository found says whether it can run: transcribe.cpp GGUF files can, other formats can't, and it says why. A file you download is loaded once to check it; one this version can't load (a model newer than the engine, for example) is deleted and you're told.
 - The Live overlay (the default) shows your words while you talk, with any model: streaming models update as you speak, the others decode the recording again every 0.7 s or so. On a machine too slow for that, the text shows when you stop.
 - Transcribe audio and video files by dropping them on the window; history with playback.
 - Deleted entries, entries removed by History cleanup, and recordings you stop keeping go to the **Bin**, where you can restore them or delete them for good.
@@ -46,6 +47,7 @@ While a meeting records, a red bar shows the elapsed time, the microphone and PC
 - Speaker labels (optional, a 139 MB download of NVIDIA's Sortformer) tell apart up to four speakers on each side. Click a speaker to name them.
 - The audio is written to disk while it records; if WinParakeet crashes or is killed mid-call, the recording is recovered on its next launch.
 - Meetings have their own settings: what to record (both sides, only the microphone, or only system audio), which model transcribes them, and how long to keep the audio. It's kept by default, so you can **re-transcribe** a meeting later with another model; or it can move to the Bin after transcription or after 7, 30 or 90 days. Transcripts stay.
+- If a re-transcription fails, the transcript you had stays, with the reason shown above it.
 - Export the transcript as text, Markdown, SRT or WebVTT subtitles, or JSON; save the audio as one WAV with both sides mixed, or open the folder with each side's track.
 - Deleting a meeting, or only its audio, moves it to the Bin.
 
@@ -80,9 +82,9 @@ wsl -d Ubuntu -e bash /mnt/d/winparakeet/scripts/build-windows-wsl.sh --run
 
 ## Built on Handy
 
-WinParakeet started as a copy of Handy 0.10.0. The dictation app, model catalog, transcription engine integration and most of the UI are Handy's work, used under the MIT license; the git history keeps every Handy commit. Handy's name, logo, icon and brand assets are not covered by that license, so WinParakeet uses its own name and artwork and is not affiliated with or endorsed by Handy.
+WinParakeet started as a copy of Handy 0.10.0 and merges Handy's later work, most recently past 0.10.2. The dictation app, model catalog, transcription engine integration and most of the UI are Handy's work, used under the MIT license; the git history keeps every Handy commit. Handy's name, logo, icon and brand assets are not covered by that license, so WinParakeet uses its own name and artwork and is not affiliated with or endorsed by Handy.
 
-Models download from Handy's [Hugging Face organization](https://huggingface.co/handy-computer), as they do in Handy.
+The built-in models download from Handy's [Hugging Face organization](https://huggingface.co/handy-computer), as they do in Handy.
 
 If WinParakeet is useful to you, consider supporting Handy: [handy.computer/donate](https://handy.computer/donate).
 

@@ -34,7 +34,9 @@ The script:
 
 `--check` instead only type-checks the Rust code for Windows, tests included, reusing the native libraries the last build made: about a minute instead of a full build.
 
-`--test [FILTER]` builds the Rust unit tests for Windows and runs them on Windows through WSL's interop, so the Windows-only tests run too; CI runs the tests on Linux. `FILTER` picks tests by name, as in `cargo test FILTER`, for example `--test overlay::`.
+`--test [FILTER]` builds the Rust unit tests for Windows and runs them on Windows through WSL's interop, so the Windows-only tests run too; CI runs the tests on Linux. `FILTER` picks tests by name, as in `cargo test FILTER`, for example `--test overlay::`. Two tests that open files through the WSL source path are skipped there.
+
+`WINPARAKEET_OUT=<dir>` lays the build out in that folder instead of `dist-windows/` and leaves a running WinParakeet alone, for trying a build next to the one in use. Only one copy can run at a time, so quit the other before starting it.
 
 How this build differs from the CI build:
 
