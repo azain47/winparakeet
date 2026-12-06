@@ -547,6 +547,7 @@
       "sections": {
         "yours": "Trên máy tính này",
         "fits": "Cho các ngôn ngữ của bạn",
+        "added": "Đã thêm từ Hugging Face",
         "untested": "Chưa kiểm thử"
       },
       "untestedNote": "Chưa được kiểm thử với WinParakeet. Chúng có thể chậm hơn hoặc mắc nhiều lỗi hơn.",
@@ -581,6 +582,26 @@
       "rescan": {
         "label": "Quét lại",
         "tooltip": "Quét lại các mô hình được thêm vào thư mục mô hình hoặc bộ nhớ đệm Hugging Face bên ngoài WinParakeet"
+      },
+      "hub": {
+        "search": "Tìm “{{query}}” trên Hugging Face",
+        "searching": "Đang tìm trên Hugging Face…",
+        "title": "Trên Hugging Face",
+        "none": "Không có gì khác trên Hugging Face khớp với “{{query}}”.",
+        "failed": "Không thể tìm trên Hugging Face.",
+        "downloads": "Lượt tải xuống trên Hugging Face",
+        "fit": {
+          "untested": "Được tạo cho ứng dụng khác. Có thể không tải được trong WinParakeet.",
+          "otherArchitecture": "Không chạy được ở đây: WinParakeet không hỗ trợ loại mô hình này.",
+          "notGguf": "Không chạy được ở đây: mô hình không ở định dạng GGUF mà WinParakeet sử dụng."
+        },
+        "files": "Hiện tệp",
+        "hideFiles": "Ẩn tệp",
+        "filesFailed": "Không thể liệt kê các tệp của mô hình này.",
+        "noFiles": "Kho lưu trữ này không có tệp GGUF nào.",
+        "download": "Tải xuống",
+        "added": "Đã thêm",
+        "addFailed": "Không thể thêm {{name}}"
       }
     },
     "languages": {

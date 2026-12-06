@@ -547,6 +547,7 @@
       "sections": {
         "yours": "Bu bilgisayarda",
         "fits": "Dilleriniz için",
+        "added": "Hugging Face'ten eklenenler",
         "untested": "Test edilmemiş"
       },
       "untestedNote": "WinParakeet ile test edilmedi. Daha yavaş olabilir veya daha fazla hata yapabilir.",
@@ -581,6 +582,26 @@
       "rescan": {
         "label": "Yeniden Tara",
         "tooltip": "WinParakeet dışında modeller klasörüne veya Hugging Face önbelleğine eklenen modelleri yeniden tara"
+      },
+      "hub": {
+        "search": "Hugging Face'te “{{query}}” ara",
+        "searching": "Hugging Face'te aranıyor…",
+        "title": "Hugging Face'te",
+        "none": "Hugging Face'te “{{query}}” ile eşleşen başka bir şey yok.",
+        "failed": "Hugging Face'te arama yapılamadı.",
+        "downloads": "Hugging Face'teki indirme sayısı",
+        "fit": {
+          "untested": "Başka bir uygulama için yapılmış. WinParakeet'te yüklenmeyebilir.",
+          "otherArchitecture": "Burada çalışmaz: WinParakeet bu tür modelleri desteklemiyor.",
+          "notGguf": "Burada çalışmaz: WinParakeet'in kullandığı GGUF biçiminde değil."
+        },
+        "files": "Dosyaları göster",
+        "hideFiles": "Dosyaları gizle",
+        "filesFailed": "Bu modelin dosyaları listelenemedi.",
+        "noFiles": "Bu depoda GGUF dosyası yok.",
+        "download": "İndir",
+        "added": "Eklendi",
+        "addFailed": "{{name}} eklenemedi"
       }
     },
     "languages": {

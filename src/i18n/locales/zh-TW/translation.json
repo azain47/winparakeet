@@ -547,6 +547,7 @@
       "sections": {
         "yours": "在這台電腦上",
         "fits": "適用於您的語言",
+        "added": "從 Hugging Face 新增",
         "untested": "未測試"
       },
       "untestedNote": "尚未經過 WinParakeet 測試，可能較慢或錯誤較多。",
@@ -581,6 +582,26 @@
       "rescan": {
         "label": "重新掃描",
         "tooltip": "重新掃描在 WinParakeet 之外新增到模型資料夾或 Hugging Face 快取中的模型"
+      },
+      "hub": {
+        "search": "在 Hugging Face 上搜尋「{{query}}」",
+        "searching": "正在搜尋 Hugging Face…",
+        "title": "Hugging Face 上的模型",
+        "none": "Hugging Face 上沒有其他符合「{{query}}」的項目。",
+        "failed": "無法搜尋 Hugging Face。",
+        "downloads": "Hugging Face 上的下載次數",
+        "fit": {
+          "untested": "為其他 App 製作，可能無法在 WinParakeet 中載入。",
+          "otherArchitecture": "無法在此執行：WinParakeet 不支援這類模型。",
+          "notGguf": "無法在此執行：它不是 WinParakeet 使用的 GGUF 格式。"
+        },
+        "files": "顯示檔案",
+        "hideFiles": "隱藏檔案",
+        "filesFailed": "無法列出此模型的檔案。",
+        "noFiles": "此存放庫中沒有 GGUF 檔案。",
+        "download": "下載",
+        "added": "已新增",
+        "addFailed": "無法新增 {{name}}"
       }
     },
     "languages": {

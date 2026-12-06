@@ -86,7 +86,7 @@ interface ModelTableProps {
   renderRow: (entry: TableModel) => React.ReactNode;
   /** Head for the delete/stop column; omit for no such column. */
   actionsHead?: React.ReactNode;
-  /** After the last section, under a rule. */
+  /** After the last section, under a rule; also when nothing matches. */
   footer?: React.ReactNode;
   /** Escape with nothing in the search. */
   onEscape?: () => void;
@@ -376,7 +376,7 @@ export const ModelTable: React.FC<ModelTableProps> = ({
                   {s.after}
                 </section>
               ))}
-            {!empty && footer && (
+            {footer && (
               <div className="-mx-[6px] mt-[6px] flex-none border-t border-line px-[6px] pt-[8px]">
                 {footer}
               </div>

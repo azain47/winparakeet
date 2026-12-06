@@ -547,6 +547,7 @@
       "sections": {
         "yours": "På den här datorn",
         "fits": "För dina språk",
+        "added": "Tillagda från Hugging Face",
         "untested": "Ej testade"
       },
       "untestedNote": "Inte testade med WinParakeet. De kan vara långsammare eller göra fler fel.",
@@ -581,6 +582,26 @@
       "rescan": {
         "label": "Skanna om",
         "tooltip": "Skanna om efter modeller som lagts till i modellmappen eller Hugging Face-cachen utanför WinParakeet"
+      },
+      "hub": {
+        "search": "Sök efter ”{{query}}” på Hugging Face",
+        "searching": "Söker på Hugging Face…",
+        "title": "På Hugging Face",
+        "none": "Inget mer på Hugging Face matchar ”{{query}}”.",
+        "failed": "Det gick inte att söka på Hugging Face.",
+        "downloads": "Nedladdningar på Hugging Face",
+        "fit": {
+          "untested": "Gjord för en annan app. Den kanske inte går att läsa in i WinParakeet.",
+          "otherArchitecture": "Kan inte köras här: WinParakeet har inte stöd för den här typen av modell.",
+          "notGguf": "Kan inte köras här: den är inte i GGUF-formatet som WinParakeet använder."
+        },
+        "files": "Visa filer",
+        "hideFiles": "Dölj filer",
+        "filesFailed": "Det gick inte att lista modellens filer.",
+        "noFiles": "Det här repositoriet har inga GGUF-filer.",
+        "download": "Ladda ner",
+        "added": "Tillagd",
+        "addFailed": "Det gick inte att lägga till {{name}}"
       }
     },
     "languages": {

@@ -1,3 +1,4 @@
+use super::hub;
 use super::model_capabilities::{
     CapabilityProbe, CapabilityProber, Compatibility, GgufHeaderProber,
 };
@@ -521,6 +522,48 @@ fn local_caps(probe: &CapabilityProbe) -> LocalCaps {
         supports_language_selection: languages.len() > 1,
         supports_language_detection: probe.supports_language_detect.unwrap_or(false),
         supported_languages: languages,
+    }
+}
+
+/// A Hugging Face file outside the catalog as a model, from its GGUF header
+/// probe: one found in the cache, or one added from a Hub search and not yet
+/// downloaded. Its id is `"{repo_id}/{filename}"`, like a catalog model's.
+fn probed_hf_model(
+    repo_id: &str,
+    revision: &str,
+    filename: &str,
+    probe: &CapabilityProbe,
+    size_bytes: u64,
+    is_downloaded: bool,
+) -> ModelInfo {
+    let caps = local_caps(probe);
+    ModelInfo {
+        id: format!("{}/{}", repo_id, filename),
+        name: probed_display_name(probe)
+            .unwrap_or_else(|| filename.trim_end_matches(".gguf").to_string()),
+        description: if is_downloaded {
+            format!("From Hugging Face cache: {}", repo_id)
+        } else {
+            format!("From Hugging Face: {}", repo_id)
+        },
+        filename: filename.to_string(),
+        source: ModelSource::HuggingFace {
+            repo_id: repo_id.to_string(),
+            revision: revision.to_string(),
+        },
+        size_mb: size_bytes / (1024 * 1024),
+        is_downloaded,
+        is_downloading: false,
+        partial_size: 0,
+        accuracy_score: 0.0,
+        speed_score: 0.0,
+        supports_translation: caps.supports_translation,
+        is_recommended: false,
+        supported_languages: caps.supported_languages,
+        supports_language_selection: caps.supports_language_selection,
+        is_custom: false,
+        supports_streaming: caps.supports_streaming,
+        supports_language_detection: caps.supports_language_detection,
     }
 }
 
@@ -1209,6 +1252,58 @@ impl ModelManager {
         models.get(model_id).cloned()
     }
 
+    /// The Hugging Face repositories the model list already draws on.
+    pub fn hub_repos(&self) -> HashSet<String> {
+        let models = self.available_models.lock().unwrap();
+        models
+            .values()
+            .filter_map(|model| match &model.source {
+                ModelSource::HuggingFace { repo_id, .. } => Some(repo_id.clone()),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// Adds a GGUF file of a Hugging Face repository to the model list, to
+    /// be downloaded like a catalog model. Its header is read from the Hub
+    /// first: only a file of an architecture transcribe-cpp runs is added,
+    /// so nothing that can't load is ever downloaded. A file already listed
+    /// is returned as it is.
+    ///
+    /// The entry lasts until the app closes; once downloaded, the cache scan
+    /// finds the file again at every start.
+    pub async fn add_hub_model(
+        &self,
+        repo_id: &str,
+        revision: &str,
+        filename: &str,
+    ) -> Result<ModelInfo> {
+        if let Some(listed) = self.get_model_info(&format!("{}/{}", repo_id, filename)) {
+            return Ok(listed);
+        }
+        let (probe, size_bytes) = hub::probe(repo_id, revision, filename).await?;
+        if probe.verdict != Compatibility::Compatible {
+            return Err(anyhow::anyhow!(
+                "{} is a \"{}\" model, which this version can't run",
+                filename,
+                probe.architecture.as_deref().unwrap_or("unknown")
+            ));
+        }
+        let info = probed_hf_model(repo_id, revision, filename, &probe, size_bytes, false);
+        let model_id = info.id.clone();
+        info!("Added {} from the Hugging Face Hub", model_id);
+        self.available_models
+            .lock()
+            .unwrap()
+            .entry(model_id.clone())
+            .or_insert(info);
+        // The file may already be in the cache, from another app.
+        self.update_download_status()?;
+        let _ = self.app_handle.emit("models-updated", ());
+        self.get_model_info(&model_id)
+            .ok_or_else(|| anyhow::anyhow!("Model not found: {}", model_id))
+    }
+
     /// Reconcile a model's advertised capabilities with the ground truth from the
     /// loaded model (transcribe-cpp's GGUF-derived capabilities), overwriting the
     /// pre-download view (catalog metadata or a header probe — see
@@ -1779,41 +1874,12 @@ impl ModelManager {
                     if probe.verdict != Compatibility::Compatible {
                         continue;
                     }
-                    let caps = local_caps(&probe);
-
-                    let size_mb = path
-                        .metadata()
-                        .map(|m| m.len() / (1024 * 1024))
-                        .unwrap_or(0);
-                    let display = probed_display_name(&probe)
-                        .unwrap_or_else(|| fname.trim_end_matches(".gguf").to_string());
+                    let size_bytes = path.metadata().map(|m| m.len()).unwrap_or(0);
 
                     info!("Discovered HF cache model: {} ({})", model_id, repo_id);
                     available_models.insert(
-                        model_id.clone(),
-                        ModelInfo {
-                            id: model_id,
-                            name: display,
-                            description: format!("From Hugging Face cache: {}", repo_id),
-                            filename: fname,
-                            source: ModelSource::HuggingFace {
-                                repo_id: repo_id.clone(),
-                                revision: revision.to_string(),
-                            },
-                            size_mb,
-                            is_downloaded: true,
-                            is_downloading: false,
-                            partial_size: 0,
-                            accuracy_score: 0.0,
-                            speed_score: 0.0,
-                            supports_translation: caps.supports_translation,
-                            is_recommended: false,
-                            supported_languages: caps.supported_languages,
-                            supports_language_selection: caps.supports_language_selection,
-                            is_custom: false,
-                            supports_streaming: caps.supports_streaming,
-                            supports_language_detection: caps.supports_language_detection,
-                        },
+                        model_id,
+                        probed_hf_model(&repo_id, revision, &fname, &probe, size_bytes, true),
                     );
                 }
             }

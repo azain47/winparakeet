@@ -547,6 +547,7 @@
       "sections": {
         "yours": "На этом компьютере",
         "fits": "Для ваших языков",
+        "added": "Добавленные с Hugging Face",
         "untested": "Не проверены"
       },
       "untestedNote": "Не проверялись в WinParakeet. Могут работать медленнее или делать больше ошибок.",
@@ -581,6 +582,26 @@
       "rescan": {
         "label": "Пересканировать",
         "tooltip": "Пересканировать модели, добавленные в папку моделей или кэш Hugging Face вне WinParakeet"
+      },
+      "hub": {
+        "search": "Искать «{{query}}» на Hugging Face",
+        "searching": "Поиск на Hugging Face…",
+        "title": "На Hugging Face",
+        "none": "Больше ничего на Hugging Face не найдено по запросу «{{query}}».",
+        "failed": "Не удалось выполнить поиск на Hugging Face.",
+        "downloads": "Загрузки на Hugging Face",
+        "fit": {
+          "untested": "Создана для другого приложения. Может не загрузиться в WinParakeet.",
+          "otherArchitecture": "Не запустится здесь: WinParakeet не поддерживает такой тип моделей.",
+          "notGguf": "Не запустится здесь: модель не в формате GGUF, который использует WinParakeet."
+        },
+        "files": "Показать файлы",
+        "hideFiles": "Скрыть файлы",
+        "filesFailed": "Не удалось получить список файлов этой модели.",
+        "noFiles": "В этом репозитории нет файлов GGUF.",
+        "download": "Загрузить",
+        "added": "Добавлена",
+        "addFailed": "Не удалось добавить {{name}}"
       }
     },
     "languages": {

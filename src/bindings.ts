@@ -802,6 +802,41 @@ async rescanLocalModels() : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * Search the Hugging Face Hub for speech recognition models beyond the
+ * built-in list. Each result says whether it can run here.
+ */
+async searchHubModels(query: string) : Promise<Result<HubModel[], string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("search_hub_models", { query }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * The GGUF files of a Hugging Face repository.
+ */
+async getHubModelFiles(repoId: string) : Promise<Result<HubRepo, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_hub_model_files", { repoId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Add a GGUF file of a Hugging Face repository to the model list, after
+ * checking from its header that it can run. `download_model` then fetches it.
+ */
+async addHubModel(repoId: string, revision: string, filename: string) : Promise<Result<ModelInfo, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("add_hub_model", { repoId, revision, filename }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async updateMicrophoneMode(alwaysOn: boolean) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("update_microphone_mode", { alwaysOn }) };
@@ -1770,6 +1805,52 @@ language: string | null;
  */
 language_source: LanguageSource | null }
 export type HistoryUpdatePayload = { action: "added"; entry: HistoryEntry } | { action: "updated"; entry: HistoryEntry } | { action: "deleted"; id: number } | { action: "toggled"; id: number }
+/**
+ * A GGUF file of a repository.
+ */
+export type HubFile = { filename: string; size_bytes: number }
+/**
+ * Whether a repository's models can run here, from what the Hub says about
+ * it. Ordered best first.
+ */
+export type HubFit = 
+/**
+ * GGUF files made for transcribe.cpp, of an architecture this build runs.
+ */
+"runs" | 
+/**
+ * GGUF files of an architecture this build runs, but made for another
+ * runtime: they may not load.
+ */
+"untested" | 
+/**
+ * GGUF files of an architecture this build doesn't run.
+ */
+"other_architecture" | 
+/**
+ * No GGUF files: the original PyTorch, ONNX or other weights.
+ */
+"not_gguf"
+/**
+ * A repository found by a search.
+ */
+export type HubModel = { repo_id: string; downloads: number; 
+/**
+ * The runtime its files are made for, as the repository states it.
+ */
+library: string | null; 
+/**
+ * The architecture of its GGUF files, when it has any.
+ */
+architecture: string | null; fit: HubFit }
+/**
+ * A repository's GGUF files at its current commit.
+ */
+export type HubRepo = { repo_id: string; 
+/**
+ * The commit the files were listed at: what a download is pinned to.
+ */
+revision: string; files: HubFile[] }
 /**
  * Result of changing keyboard implementation
  */

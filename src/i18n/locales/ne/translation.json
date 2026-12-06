@@ -547,6 +547,7 @@
       "sections": {
         "yours": "यो कम्प्युटरमा",
         "fits": "तपाईंका भाषाहरूका लागि",
+        "added": "Hugging Face बाट थपिएका",
         "untested": "परीक्षण नगरिएको"
       },
       "untestedNote": "WinParakeet मा परीक्षण गरिएको छैन। यिनी ढिलो हुन सक्छन् वा बढी गल्ती गर्न सक्छन्।",
@@ -581,6 +582,26 @@
       "rescan": {
         "label": "फेरि स्क्यान गर्नुहोस्",
         "tooltip": "WinParakeet बाहिरबाट मोडेल फोल्डर वा Hugging Face क्यासमा थपिएका मोडेलहरू फेरि स्क्यान गर्नुहोस्"
+      },
+      "hub": {
+        "search": "Hugging Face मा “{{query}}” खोज्नुहोस्",
+        "searching": "Hugging Face मा खोज्दै…",
+        "title": "Hugging Face मा",
+        "none": "Hugging Face मा “{{query}}” सँग मिल्ने अरू केही छैन।",
+        "failed": "Hugging Face मा खोज्न सकिएन।",
+        "downloads": "Hugging Face मा डाउनलोडहरू",
+        "fit": {
+          "untested": "अर्को एपका लागि बनाइएको। यो WinParakeet मा लोड नहुन सक्छ।",
+          "otherArchitecture": "यहाँ चल्न सक्दैन: WinParakeet ले यस प्रकारको मोडेल समर्थन गर्दैन।",
+          "notGguf": "यहाँ चल्न सक्दैन: यो WinParakeet ले प्रयोग गर्ने GGUF ढाँचामा छैन।"
+        },
+        "files": "फाइलहरू देखाउनुहोस्",
+        "hideFiles": "फाइलहरू लुकाउनुहोस्",
+        "filesFailed": "यो मोडेलका फाइलहरूको सूची ल्याउन सकिएन।",
+        "noFiles": "यो रिपोजिटरीमा कुनै GGUF फाइल छैन।",
+        "download": "डाउनलोड",
+        "added": "थपियो",
+        "addFailed": "{{name}} थप्न सकिएन"
       }
     },
     "languages": {

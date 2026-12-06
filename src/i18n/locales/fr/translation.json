@@ -547,6 +547,7 @@
       "sections": {
         "yours": "Sur cet ordinateur",
         "fits": "Pour vos langues",
+        "added": "Ajoutés depuis Hugging Face",
         "untested": "Non testés"
       },
       "untestedNote": "Non testés avec WinParakeet. Ils peuvent être plus lents ou faire plus d'erreurs.",
@@ -581,6 +582,26 @@
       "rescan": {
         "label": "Réanalyser",
         "tooltip": "Réanalyser pour détecter les modèles ajoutés au dossier des modèles ou au cache Hugging Face en dehors de WinParakeet"
+      },
+      "hub": {
+        "search": "Rechercher « {{query}} » sur Hugging Face",
+        "searching": "Recherche sur Hugging Face…",
+        "title": "Sur Hugging Face",
+        "none": "Rien d'autre sur Hugging Face ne correspond à « {{query}} ».",
+        "failed": "Impossible d'effectuer la recherche sur Hugging Face.",
+        "downloads": "Téléchargements sur Hugging Face",
+        "fit": {
+          "untested": "Conçu pour une autre application. Il risque de ne pas se charger dans WinParakeet.",
+          "otherArchitecture": "Impossible de l'exécuter ici : WinParakeet ne prend pas en charge ce type de modèle.",
+          "notGguf": "Impossible de l'exécuter ici : il n'est pas au format GGUF utilisé par WinParakeet."
+        },
+        "files": "Afficher les fichiers",
+        "hideFiles": "Masquer les fichiers",
+        "filesFailed": "Impossible de lister les fichiers de ce modèle.",
+        "noFiles": "Ce dépôt ne contient aucun fichier GGUF.",
+        "download": "Télécharger",
+        "added": "Ajouté",
+        "addFailed": "Impossible d'ajouter {{name}}"
       }
     },
     "languages": {

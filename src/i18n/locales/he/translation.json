@@ -547,6 +547,7 @@
       "sections": {
         "yours": "במחשב הזה",
         "fits": "עבור השפות שלך",
+        "added": "נוספו מ-Hugging Face",
         "untested": "לא נבדקו"
       },
       "untestedNote": "לא נבדקו עם WinParakeet. ייתכן שהם איטיים יותר או שיעשו יותר טעויות.",
@@ -581,6 +582,26 @@
       "rescan": {
         "label": "סריקה מחדש",
         "tooltip": "סריקה מחדש לאיתור מודלים שנוספו לתיקיית המודלים או למטמון של Hugging Face מחוץ ל-WinParakeet"
+      },
+      "hub": {
+        "search": "חיפוש „{{query}}” ב-Hugging Face",
+        "searching": "מחפש ב-Hugging Face…",
+        "title": "ב-Hugging Face",
+        "none": "אין עוד תוצאות ב-Hugging Face עבור „{{query}}”.",
+        "failed": "לא ניתן היה לחפש ב-Hugging Face.",
+        "downloads": "הורדות ב-Hugging Face",
+        "fit": {
+          "untested": "נוצר עבור אפליקציה אחרת. ייתכן שלא ייטען ב-WinParakeet.",
+          "otherArchitecture": "לא ניתן להריץ כאן: WinParakeet לא תומך בסוג המודל הזה.",
+          "notGguf": "לא ניתן להריץ כאן: הוא לא בפורמט GGUF ש-WinParakeet משתמש בו."
+        },
+        "files": "הצג קבצים",
+        "hideFiles": "הסתר קבצים",
+        "filesFailed": "לא ניתן היה להציג את הקבצים של המודל הזה.",
+        "noFiles": "אין במאגר הזה קובצי GGUF.",
+        "download": "הורד",
+        "added": "נוסף",
+        "addFailed": "לא ניתן היה להוסיף את {{name}}"
       }
     },
     "languages": {

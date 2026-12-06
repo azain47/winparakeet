@@ -547,6 +547,7 @@
       "sections": {
         "yours": "على هذا الكمبيوتر",
         "fits": "للغاتك",
+        "added": "مُضافة من Hugging Face",
         "untested": "غير مختبرة"
       },
       "untestedNote": "لم تُختبر مع WinParakeet. قد تكون أبطأ أو ترتكب أخطاء أكثر.",
@@ -581,6 +582,26 @@
       "rescan": {
         "label": "إعادة الفحص",
         "tooltip": "إعادة الفحص بحثًا عن النماذج المضافة إلى مجلد النماذج أو ذاكرة Hugging Face التخزينية المؤقتة خارج WinParakeet"
+      },
+      "hub": {
+        "search": "البحث في Hugging Face عن «{{query}}»",
+        "searching": "جارٍ البحث في Hugging Face…",
+        "title": "على Hugging Face",
+        "none": "لا شيء آخر على Hugging Face يطابق «{{query}}».",
+        "failed": "تعذّر البحث في Hugging Face.",
+        "downloads": "مرات التنزيل على Hugging Face",
+        "fit": {
+          "untested": "صُمّم لتطبيق آخر. قد لا يُحمَّل في WinParakeet.",
+          "otherArchitecture": "لا يمكن تشغيله هنا: لا يدعم WinParakeet هذا النوع من النماذج.",
+          "notGguf": "لا يمكن تشغيله هنا: ليس بتنسيق GGUF الذي يستخدمه WinParakeet."
+        },
+        "files": "عرض الملفات",
+        "hideFiles": "إخفاء الملفات",
+        "filesFailed": "تعذّر عرض ملفات هذا النموذج.",
+        "noFiles": "لا يحتوي هذا المستودع على ملفات GGUF.",
+        "download": "تنزيل",
+        "added": "مُضاف",
+        "addFailed": "تعذّرت إضافة {{name}}"
       }
     },
     "languages": {

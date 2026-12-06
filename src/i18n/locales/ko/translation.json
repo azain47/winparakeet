@@ -547,6 +547,7 @@
       "sections": {
         "yours": "이 컴퓨터에 있는 모델",
         "fits": "선택한 언어용",
+        "added": "Hugging Face에서 추가한 모델",
         "untested": "테스트되지 않음"
       },
       "untestedNote": "WinParakeet에서 테스트하지 않았습니다. 더 느리거나 오류가 더 많을 수 있습니다.",
@@ -581,6 +582,26 @@
       "rescan": {
         "label": "다시 스캔",
         "tooltip": "WinParakeet 외부에서 모델 폴더 또는 Hugging Face 캐시에 추가된 모델을 다시 스캔합니다"
+      },
+      "hub": {
+        "search": "Hugging Face에서 「{{query}}」 검색",
+        "searching": "Hugging Face 검색 중…",
+        "title": "Hugging Face",
+        "none": "Hugging Face에 「{{query}}」와(과) 일치하는 다른 항목이 없습니다.",
+        "failed": "Hugging Face를 검색하지 못했습니다.",
+        "downloads": "Hugging Face 다운로드 수",
+        "fit": {
+          "untested": "다른 앱용으로 만들어졌습니다. WinParakeet에서 로드되지 않을 수 있습니다.",
+          "otherArchitecture": "여기서 실행할 수 없음: WinParakeet은 이 종류의 모델을 지원하지 않습니다.",
+          "notGguf": "여기서 실행할 수 없음: WinParakeet이 사용하는 GGUF 형식이 아닙니다."
+        },
+        "files": "파일 보기",
+        "hideFiles": "파일 숨기기",
+        "filesFailed": "이 모델의 파일 목록을 가져오지 못했습니다.",
+        "noFiles": "이 저장소에는 GGUF 파일이 없습니다.",
+        "download": "다운로드",
+        "added": "추가됨",
+        "addFailed": "{{name}}을(를) 추가하지 못했습니다"
       }
     },
     "languages": {

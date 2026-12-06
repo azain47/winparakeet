@@ -547,6 +547,7 @@
       "sections": {
         "yours": "V tomto počítači",
         "fits": "Pro vaše jazyky",
+        "added": "Přidáno z Hugging Face",
         "untested": "Netestováno"
       },
       "untestedNote": "Netestováno s WinParakeet. Mohou být pomalejší nebo dělat více chyb.",
@@ -581,6 +582,26 @@
       "rescan": {
         "label": "Znovu prohledat",
         "tooltip": "Znovu prohledat modely přidané do složky modelů nebo mezipaměti Hugging Face mimo WinParakeet"
+      },
+      "hub": {
+        "search": "Hledat „{{query}}“ na Hugging Face",
+        "searching": "Hledání na Hugging Face…",
+        "title": "Na Hugging Face",
+        "none": "Na Hugging Face už nic dalšího neodpovídá „{{query}}“.",
+        "failed": "Na Hugging Face se nepodařilo vyhledávat.",
+        "downloads": "Stažení na Hugging Face",
+        "fit": {
+          "untested": "Vytvořeno pro jinou aplikaci. Ve WinParakeet se nemusí načíst.",
+          "otherArchitecture": "Zde nelze spustit: WinParakeet tento druh modelu nepodporuje.",
+          "notGguf": "Zde nelze spustit: není ve formátu GGUF, který WinParakeet používá."
+        },
+        "files": "Zobrazit soubory",
+        "hideFiles": "Skrýt soubory",
+        "filesFailed": "Soubory tohoto modelu se nepodařilo načíst.",
+        "noFiles": "Tento repozitář neobsahuje žádné soubory GGUF.",
+        "download": "Stáhnout",
+        "added": "Přidáno",
+        "addFailed": "{{name}} se nepodařilo přidat"
       }
     },
     "languages": {

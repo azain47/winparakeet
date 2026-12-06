@@ -547,6 +547,7 @@
       "sections": {
         "yours": "En aquest ordinador",
         "fits": "Per a les vostres llengües",
+        "added": "Afegits des de Hugging Face",
         "untested": "Sense provar"
       },
       "untestedNote": "No s'han provat amb el WinParakeet. Poden ser més lents o cometre més errors.",
@@ -581,6 +582,26 @@
       "rescan": {
         "label": "Torna a cercar",
         "tooltip": "Torna a cercar models afegits a la carpeta de models o a la memòria cau de Hugging Face des de fora del WinParakeet"
+      },
+      "hub": {
+        "search": "Cerca «{{query}}» a Hugging Face",
+        "searching": "S'està cercant a Hugging Face…",
+        "title": "A Hugging Face",
+        "none": "No hi ha res més a Hugging Face que coincideixi amb «{{query}}».",
+        "failed": "No s'ha pogut cercar a Hugging Face.",
+        "downloads": "Baixades a Hugging Face",
+        "fit": {
+          "untested": "Fet per a una altra aplicació. És possible que no es carregui al WinParakeet.",
+          "otherArchitecture": "No es pot executar aquí: el WinParakeet no admet aquest tipus de model.",
+          "notGguf": "No es pot executar aquí: no està en el format GGUF que fa servir el WinParakeet."
+        },
+        "files": "Mostra els fitxers",
+        "hideFiles": "Amaga els fitxers",
+        "filesFailed": "No s'han pogut llistar els fitxers d'aquest model.",
+        "noFiles": "Aquest repositori no té cap fitxer GGUF.",
+        "download": "Baixa",
+        "added": "Afegit",
+        "addFailed": "No s'ha pogut afegir {{name}}"
       }
     },
     "languages": {

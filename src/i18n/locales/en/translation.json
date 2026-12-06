@@ -547,6 +547,7 @@
       "sections": {
         "yours": "On this computer",
         "fits": "For your languages",
+        "added": "Added from Hugging Face",
         "untested": "Untested"
       },
       "untestedNote": "Not tested with WinParakeet. They may be slower or make more mistakes.",
@@ -581,6 +582,26 @@
       "rescan": {
         "label": "Rescan",
         "tooltip": "Rescan for models added to the models folder or Hugging Face cache outside WinParakeet"
+      },
+      "hub": {
+        "search": "Search Hugging Face for “{{query}}”",
+        "searching": "Searching Hugging Face…",
+        "title": "On Hugging Face",
+        "none": "Nothing else on Hugging Face matches “{{query}}”.",
+        "failed": "Couldn’t search Hugging Face.",
+        "downloads": "Downloads on Hugging Face",
+        "fit": {
+          "untested": "Made for another app. It may not load in WinParakeet.",
+          "otherArchitecture": "Can’t run here: WinParakeet doesn’t support this kind of model.",
+          "notGguf": "Can’t run here: it isn’t in the GGUF format WinParakeet uses."
+        },
+        "files": "Show files",
+        "hideFiles": "Hide files",
+        "filesFailed": "Couldn’t list this model’s files.",
+        "noFiles": "This repository has no GGUF files.",
+        "download": "Download",
+        "added": "Added",
+        "addFailed": "Couldn’t add {{name}}"
       }
     },
     "languages": {

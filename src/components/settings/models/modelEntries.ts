@@ -33,6 +33,8 @@ export interface Lists {
   fits: Entry[];
   /** Curated, not on disk, missing one of your languages. */
   partial: Entry[];
+  /** Added from a Hugging Face search, not on disk yet. */
+  added: Entry[];
   /** Not curated, not on disk: only found by searching. */
   untested: Entry[];
 }
@@ -95,11 +97,16 @@ export const useModelEntries = () => {
       );
     const rest = entries.filter((e) => !onDisk(e));
     const curated = rest.filter((e) => e.kind === "curated").sort(byFit);
+    // Outside the catalog and not on disk: only a Hub search adds those.
+    const added = rest.filter((e) => e.kind === "catalog" && !e.model);
     return {
       yours,
       fits: curated.filter((e) => !facts.missing(e.model).length),
       partial: curated.filter((e) => facts.missing(e.model).length > 0),
-      untested: rest.filter((e) => e.kind !== "curated").sort(byFit),
+      added,
+      untested: rest
+        .filter((e) => e.kind !== "curated" && !added.includes(e))
+        .sort(byFit),
     };
   }, [entries, infos, current, facts]);
 

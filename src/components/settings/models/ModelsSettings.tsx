@@ -13,6 +13,7 @@ import {
 import RetiredModelsNotice from "./RetiredModelsNotice";
 import { ModelRow } from "./ModelRow";
 import { Legend } from "./Legend";
+import { HubSearch } from "./HubSearch";
 import { useModelEntries } from "./modelEntries";
 
 /** Past this many models on disk, the rest fold under "Show N more". */
@@ -66,6 +67,13 @@ export const ModelsSettings: React.FC<ModelsSettingsProps> = ({
   }
 
   const keep = (xs: typeof lists.yours) => xs.filter(matches);
+  const query = filters.query.trim();
+  // Shown at rest too: a download from a Hub search has no other row.
+  const added: TableSection = {
+    key: "added",
+    label: t("settings.models.sections.added"),
+    rows: lists.added,
+  };
   const moreButton = !searching && lists.yours.length > YOURS_LIMIT && (
     <button
       type="button"
@@ -91,6 +99,7 @@ export const ModelsSettings: React.FC<ModelsSettingsProps> = ({
           label: t("settings.models.sections.yours"),
           rows: keep(lists.yours),
         },
+        added,
         {
           key: "fits",
           label: t("settings.models.sections.fits"),
@@ -104,7 +113,7 @@ export const ModelsSettings: React.FC<ModelsSettingsProps> = ({
         {
           key: "untested",
           label: t("settings.models.sections.untested"),
-          rows: filters.query.trim() ? keep(lists.untested) : [],
+          rows: query ? keep(lists.untested) : [],
           note: t("settings.models.untestedNote"),
         },
       ]
@@ -124,6 +133,7 @@ export const ModelsSettings: React.FC<ModelsSettingsProps> = ({
             <Note>{t("settings.models.emptyYours")}</Note>
           ),
         },
+        added,
         {
           key: "fits",
           label: t("settings.models.sections.fits"),
@@ -166,13 +176,17 @@ export const ModelsSettings: React.FC<ModelsSettingsProps> = ({
         renderRow={(e) => <ModelRow key={e.id} entry={e} />}
         actionsHead={<Legend tier={facts.tier} />}
         footer={
-          !searching &&
-          lists.untested.length > 0 && (
-            <Note>
-              {t("settings.models.untestedHidden", {
-                count: lists.untested.length,
-              })}
-            </Note>
+          query ? (
+            <HubSearch query={query} />
+          ) : (
+            !searching &&
+            lists.untested.length > 0 && (
+              <Note>
+                {t("settings.models.untestedHidden", {
+                  count: lists.untested.length,
+                })}
+              </Note>
+            )
           )
         }
         thinEdge

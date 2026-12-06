@@ -1,3 +1,4 @@
+use crate::managers::hub::{self, HubModel, HubRepo};
 use crate::managers::model::{ModelInfo, ModelManager, RetiredModel, LANGUAGE_DETECTOR_ID};
 use crate::managers::transcription::{ModelStateEvent, TranscriptionManager};
 use crate::notices::{self, NoticeSource};
@@ -35,6 +36,43 @@ pub async fn rescan_local_models(
         .await
         .map_err(|e| format!("rescan task panicked: {e}"))?
         .map_err(|e| e.to_string())
+}
+
+/// Search the Hugging Face Hub for speech recognition models beyond the
+/// built-in list. Each result says whether it can run here.
+#[tauri::command]
+#[specta::specta]
+pub async fn search_hub_models(
+    model_manager: State<'_, Arc<ModelManager>>,
+    query: String,
+) -> Result<Vec<HubModel>, String> {
+    let listed = model_manager.hub_repos();
+    let mut found = hub::search(&query).await.map_err(|e| format!("{e:#}"))?;
+    found.retain(|model| !listed.contains(&model.repo_id));
+    Ok(found)
+}
+
+/// The GGUF files of a Hugging Face repository.
+#[tauri::command]
+#[specta::specta]
+pub async fn get_hub_model_files(repo_id: String) -> Result<HubRepo, String> {
+    hub::files(&repo_id).await.map_err(|e| format!("{e:#}"))
+}
+
+/// Add a GGUF file of a Hugging Face repository to the model list, after
+/// checking from its header that it can run. `download_model` then fetches it.
+#[tauri::command]
+#[specta::specta]
+pub async fn add_hub_model(
+    model_manager: State<'_, Arc<ModelManager>>,
+    repo_id: String,
+    revision: String,
+    filename: String,
+) -> Result<ModelInfo, String> {
+    model_manager
+        .add_hub_model(&repo_id, &revision, &filename)
+        .await
+        .map_err(|e| format!("{e:#}"))
 }
 
 #[tauri::command]

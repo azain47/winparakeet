@@ -547,6 +547,7 @@
       "sections": {
         "yours": "Di komputer ini",
         "fits": "Untuk bahasa Anda",
+        "added": "Ditambahkan dari Hugging Face",
         "untested": "Belum diuji"
       },
       "untestedNote": "Belum diuji dengan WinParakeet. Mungkin lebih lambat atau lebih banyak salah.",
@@ -581,6 +582,26 @@
       "rescan": {
         "label": "Pindai Ulang",
         "tooltip": "Pindai ulang model yang ditambahkan ke folder model atau cache Hugging Face dari luar WinParakeet"
+      },
+      "hub": {
+        "search": "Cari “{{query}}” di Hugging Face",
+        "searching": "Mencari di Hugging Face…",
+        "title": "Di Hugging Face",
+        "none": "Tidak ada lagi yang cocok dengan “{{query}}” di Hugging Face.",
+        "failed": "Tidak dapat mencari di Hugging Face.",
+        "downloads": "Unduhan di Hugging Face",
+        "fit": {
+          "untested": "Dibuat untuk aplikasi lain. Mungkin tidak dapat dimuat di WinParakeet.",
+          "otherArchitecture": "Tidak dapat dijalankan di sini: WinParakeet tidak mendukung jenis model ini.",
+          "notGguf": "Tidak dapat dijalankan di sini: model ini tidak dalam format GGUF yang digunakan WinParakeet."
+        },
+        "files": "Tampilkan file",
+        "hideFiles": "Sembunyikan file",
+        "filesFailed": "Tidak dapat menampilkan daftar file model ini.",
+        "noFiles": "Repositori ini tidak memiliki file GGUF.",
+        "download": "Unduh",
+        "added": "Ditambahkan",
+        "addFailed": "Tidak dapat menambahkan {{name}}"
       }
     },
     "languages": {

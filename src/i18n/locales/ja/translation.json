@@ -547,6 +547,7 @@
       "sections": {
         "yours": "このコンピューター上",
         "fits": "選んだ言語向け",
+        "added": "Hugging Face から追加",
         "untested": "未テスト"
       },
       "untestedNote": "WinParakeet ではテストされていません。速度が遅かったり、間違いが多かったりする可能性があります。",
@@ -581,6 +582,26 @@
       "rescan": {
         "label": "再スキャン",
         "tooltip": "WinParakeet を使わずに models フォルダーまたは Hugging Face キャッシュに追加されたモデルを再スキャンします"
+      },
+      "hub": {
+        "search": "Hugging Face で「{{query}}」を検索",
+        "searching": "Hugging Face を検索中…",
+        "title": "Hugging Face",
+        "none": "Hugging Face にはほかに「{{query}}」に一致するものはありません。",
+        "failed": "Hugging Face を検索できませんでした。",
+        "downloads": "Hugging Face でのダウンロード数",
+        "fit": {
+          "untested": "別のアプリ向けに作られています。WinParakeet では読み込めない可能性があります。",
+          "otherArchitecture": "ここでは実行できません：WinParakeet はこの種類のモデルに対応していません。",
+          "notGguf": "ここでは実行できません：WinParakeet が使用する GGUF 形式ではありません。"
+        },
+        "files": "ファイルを表示",
+        "hideFiles": "ファイルを隠す",
+        "filesFailed": "このモデルのファイル一覧を取得できませんでした。",
+        "noFiles": "このリポジトリには GGUF ファイルがありません。",
+        "download": "ダウンロード",
+        "added": "追加済み",
+        "addFailed": "{{name}} を追加できませんでした"
       }
     },
     "languages": {
