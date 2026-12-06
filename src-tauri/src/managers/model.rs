@@ -2,6 +2,7 @@ use super::hub;
 use super::model_capabilities::{
     CapabilityProbe, CapabilityProber, Compatibility, GgufHeaderProber,
 };
+use super::transcription::TranscriptionManager;
 use crate::settings::{get_settings, write_settings};
 use anyhow::Result;
 use hf_hub::api::tokio::{ApiBuilder, CancellationToken, Progress};
@@ -1982,6 +1983,10 @@ impl ModelManager {
             if !self.fetch_hf_file(&transfer, &cancel_token).await? {
                 return Ok(());
             }
+            if crate::catalog::file_in_catalog(&filename, Some(&repo_id)).is_none() {
+                self.check_downloaded_loads(model_info, &repo_id, &revision)
+                    .await?;
+            }
         }
 
         cleanup.disarmed = true;
@@ -1990,6 +1995,53 @@ impl ModelManager {
         let _ = self.app_handle.emit("model-download-complete", &model_id);
         info!("HF model {} downloaded", model_id);
         Ok(())
+    }
+
+    /// Loads a file from outside the catalog once, as soon as it is down.
+    /// Its header says it is of an architecture the engine runs, but a model
+    /// newer than this engine has the same header and still won't load. One
+    /// that won't is deleted and fails the download with the engine's
+    /// reason, instead of failing at its first dictation.
+    async fn check_downloaded_loads(
+        &self,
+        model: &ModelInfo,
+        repo_id: &str,
+        revision: &str,
+    ) -> Result<()> {
+        let Some(path) = hf_cached_path(repo_id, revision, &model.filename) else {
+            return Ok(());
+        };
+        let Some(tm) = self
+            .app_handle
+            .try_state::<Arc<TranscriptionManager>>()
+            .map(|tm| Arc::clone(&tm))
+        else {
+            return Ok(());
+        };
+        let _ = self
+            .app_handle
+            .emit("model-verification-started", &model.id);
+        let loads = tokio::task::spawn_blocking(move || tm.check_model_loads(path))
+            .await
+            .unwrap_or_else(|e| Err(format!("the check itself failed: {e}")));
+        let _ = self
+            .app_handle
+            .emit("model-verification-completed", &model.id);
+        let Err(reason) = loads else {
+            return Ok(());
+        };
+
+        warn!("{} can't be loaded: {}", model.id, reason);
+        if let Err(e) = Self::delete_hf_cache_file(repo_id, revision, &model.filename) {
+            warn!("Failed to delete {}: {}", model.id, e);
+        }
+        self.available_models.lock().unwrap().remove(&model.id);
+        let _ = self.app_handle.emit("models-updated", ());
+        Err(anyhow::anyhow!(
+            "{} was downloaded, but this version of WinParakeet can't load it, so it was deleted. The engine said: {}",
+            model.name,
+            reason
+        ))
     }
 
     /// The language detector, when `model` needs it for Auto and it isn't on

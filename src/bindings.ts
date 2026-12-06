@@ -1821,7 +1821,9 @@ export type HubFile = { filename: string; size_bytes: number }
  */
 export type HubFit = 
 /**
- * GGUF files made for transcribe.cpp, of an architecture this build runs.
+ * GGUF files made for transcribe.cpp, of an architecture this build
+ * runs. One for a newer engine than this build's may still not load:
+ * a download is loaded once to find out.
  */
 "runs" | 
 /**

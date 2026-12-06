@@ -521,6 +521,25 @@ impl EngineSupervisor {
         }
         lock(&self.shared.devices).clone()
     }
+
+    /// Whether the engine can load the model file at `path`: it is loaded
+    /// once on the CPU, in a short-lived worker beside any model worker, and
+    /// dropped. `Err` is the engine's reason, or how that worker failed.
+    pub fn check_loads(&self, path: PathBuf) -> Result<(), String> {
+        let mut worker = self
+            .shared
+            .hello(true, false)
+            .map_err(|failure| failure.to_string())?;
+        worker
+            .load(&LoadSpec {
+                model_id: String::new(),
+                path,
+                backend: Backend::Cpu,
+                device: DeviceSelector::Auto,
+            })
+            .map(|_| ())
+            .map_err(|failure| failure.to_string())
+    }
 }
 
 /// An unload in progress; see [`EngineSupervisor::unload`].

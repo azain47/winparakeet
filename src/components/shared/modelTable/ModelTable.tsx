@@ -73,6 +73,9 @@ export const Note: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   </p>
 );
 
+/** The footer's key among the sections the heads follow. */
+const FOOTER = "footer";
+
 /** A printable key with no shortcut modifier, Space aside. */
 const isTyping = (e: KeyboardEvent) =>
   e.key.length === 1 && e.key !== " " && !e.metaKey && !e.ctrlKey && !e.altKey;
@@ -88,6 +91,8 @@ interface ModelTableProps {
   actionsHead?: React.ReactNode;
   /** After the last section, under a rule; also when nothing matches. */
   footer?: React.ReactNode;
+  /** The footer's name, shown as a section's is, in the heads too. */
+  footerLabel?: React.ReactNode;
   /** Escape with nothing in the search. */
   onEscape?: () => void;
   /** Focus the search on mount. */
@@ -105,6 +110,7 @@ export const ModelTable: React.FC<ModelTableProps> = ({
   renderRow,
   actionsHead,
   footer,
+  footerLabel,
   onEscape,
   focusOnMount = false,
   thinEdge = false,
@@ -208,7 +214,10 @@ export const ModelTable: React.FC<ModelTableProps> = ({
       resized.disconnect();
     };
   }, []);
-  const heading = sections.find((s) => s.key === current) ?? sections[0];
+  const heading =
+    current === FOOTER
+      ? { key: FOOTER, label: footerLabel }
+      : (sections.find((s) => s.key === current) ?? sections[0]);
 
   /** ↑↓ from the search move the highlight, starting at the picked row. */
   const step = (d: number) => {
@@ -378,6 +387,19 @@ export const ModelTable: React.FC<ModelTableProps> = ({
               ))}
             {footer && (
               <div className="-mx-[6px] mt-[6px] flex-none border-t border-line px-[6px] pt-[8px]">
+                {footerLabel && (
+                  <div
+                    data-section={FOOTER}
+                    className={`${rowGrid(actions)} h-[25px] px-[14px]`}
+                  >
+                    <span />
+                    <span
+                      className={`flex min-w-0 items-center truncate ${CODE_CLASS}`}
+                    >
+                      {footerLabel}
+                    </span>
+                  </div>
+                )}
                 {footer}
               </div>
             )}

@@ -4,7 +4,6 @@ import { ArrowDownToLine, Loader2, Search } from "lucide-react";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { commands, type HubModel, type HubRepo } from "@/bindings";
 import { Button } from "@/components/ui/Button";
-import { CODE_CLASS } from "@/components/shared/modelTable/columns";
 import { formatModelSize } from "@/lib/utils/format";
 import { useModelStore } from "@/stores/modelStore";
 import { notify } from "@/stores/noticeStore";
@@ -268,22 +267,15 @@ export const HubSearch: React.FC<{ query: string }> = ({ query }) => {
       </p>
     );
   }
-  return (
-    <section>
-      <h3 className={`${INDENT} flex h-[28px] items-center ${CODE_CLASS}`}>
-        {t("settings.models.hub.title")}
-      </h3>
-      {shown.models.length ? (
-        <ul className="flex flex-col">
-          {shown.models.map((model) => (
-            <HubRow key={model.repo_id} model={model} />
-          ))}
-        </ul>
-      ) : (
-        <p className={`${INDENT} py-[6px] text-small text-ink-2`}>
-          {t("settings.models.hub.none", { query })}
-        </p>
-      )}
-    </section>
+  return shown.models.length ? (
+    <ul className="flex flex-col">
+      {shown.models.map((model) => (
+        <HubRow key={model.repo_id} model={model} />
+      ))}
+    </ul>
+  ) : (
+    <p className={`${INDENT} py-[6px] text-small text-ink-2`}>
+      {t("settings.models.hub.none", { query })}
+    </p>
   );
 };

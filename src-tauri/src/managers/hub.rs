@@ -32,7 +32,9 @@ const TIMEOUT: Duration = Duration::from_secs(30);
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Type)]
 #[serde(rename_all = "snake_case")]
 pub enum HubFit {
-    /// GGUF files made for transcribe.cpp, of an architecture this build runs.
+    /// GGUF files made for transcribe.cpp, of an architecture this build
+    /// runs. One for a newer engine than this build's may still not load:
+    /// a download is loaded once to find out.
     Runs,
     /// GGUF files of an architecture this build runs, but made for another
     /// runtime: they may not load.

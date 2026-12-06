@@ -930,6 +930,12 @@ impl TranscriptionManager {
         self.engine.loaded().map(|info| info.backend)
     }
 
+    /// Whether the engine can load the model file at `path`, without
+    /// touching the model in use; see [`EngineSupervisor::check_loads`].
+    pub fn check_model_loads(&self, path: std::path::PathBuf) -> Result<(), String> {
+        self.engine.check_loads(path)
+    }
+
     /// Whether a file job is queued or running, which holds the model.
     pub fn job_active(&self) -> bool {
         self.job_active.load(Ordering::Acquire)

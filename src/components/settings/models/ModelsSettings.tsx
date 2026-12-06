@@ -175,6 +175,7 @@ export const ModelsSettings: React.FC<ModelsSettingsProps> = ({
         )}
         renderRow={(e) => <ModelRow key={e.id} entry={e} />}
         actionsHead={<Legend tier={facts.tier} />}
+        footerLabel={query ? t("settings.models.hub.title") : undefined}
         footer={
           query ? (
             <HubSearch query={query} />
