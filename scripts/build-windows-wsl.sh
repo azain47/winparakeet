@@ -147,7 +147,11 @@ if [[ "$TEST_ONLY" == 1 ]]; then
         --message-format=json-render-diagnostics |
         jq -r 'select(.profile.test == true and .executable != null) | .executable')"
     cp src-tauri/transcribe-libs/*.dll "$(dirname "$tests")/"
-    "$tests" "${TEST_FILTER[@]}"
+    # These two open files through CARGO_MANIFEST_DIR, a WSL path the Windows
+    # process can't follow. CI runs them on Linux.
+    "$tests" "${TEST_FILTER[@]}" \
+        --skip the_badge_shows_at_idle_only_and_exists \
+        --skip opus_voice_notes_decode_to_16k_mono
     exit
 fi
 echo "==> Installing frontend dependencies"

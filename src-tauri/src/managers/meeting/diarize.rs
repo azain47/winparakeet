@@ -41,6 +41,7 @@ pub fn diarize(
         &ModelOptions {
             backend: Backend::Cpu,
             device: None,
+            ..Default::default()
         },
     )
     .map_err(|e| anyhow!("Failed to load the speaker diarizer: {e}"))?;
