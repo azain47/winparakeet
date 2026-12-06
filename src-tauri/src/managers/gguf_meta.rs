@@ -81,6 +81,21 @@ impl GgufValue {
         }
     }
 
+    /// Interpret the value as an integer, if it is one of any width.
+    pub fn as_i64(&self) -> Option<i64> {
+        match self {
+            GgufValue::U8(v) => Some(i64::from(*v)),
+            GgufValue::I8(v) => Some(i64::from(*v)),
+            GgufValue::U16(v) => Some(i64::from(*v)),
+            GgufValue::I16(v) => Some(i64::from(*v)),
+            GgufValue::U32(v) => Some(i64::from(*v)),
+            GgufValue::I32(v) => Some(i64::from(*v)),
+            GgufValue::U64(v) => i64::try_from(*v).ok(),
+            GgufValue::I64(v) => Some(*v),
+            _ => None,
+        }
+    }
+
     /// Interpret the value as an array of strings (e.g. `general.languages`).
     /// Returns `None` if it isn't an array, or if any element isn't a string.
     pub fn as_string_array(&self) -> Option<Vec<String>> {
@@ -109,6 +124,9 @@ impl GgufMetadata {
     }
     pub fn get_bool(&self, key: &str) -> Option<bool> {
         self.kv.get(key).and_then(GgufValue::as_bool)
+    }
+    pub fn get_i64(&self, key: &str) -> Option<i64> {
+        self.kv.get(key).and_then(GgufValue::as_i64)
     }
     pub fn get_string_array(&self, key: &str) -> Option<Vec<String>> {
         self.kv.get(key).and_then(GgufValue::as_string_array)

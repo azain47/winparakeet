@@ -24,7 +24,8 @@ use super::gguf_meta::{self, GgufError, GgufMetadata};
 
 /// Transcription architectures transcribe-cpp can load — the `.name` of each
 /// arch under its `src/arch/`, which is exactly the value stored in
-/// `general.architecture`. Keep this in sync with transcribe-cpp; an arch absent
+/// `general.architecture`, and the catalog's `family` names where those
+/// differ. Keep this in sync with transcribe-cpp; an arch absent
 /// here still parses, it's just surfaced as [`Compatibility::MaybeIncompatible`]
 /// rather than promised. Models that produce no text stay out (`sortformer`,
 /// the meeting diarizer; `ecapa_tdnn`, the language detector), so a cached copy
@@ -49,6 +50,7 @@ pub const KNOWN_ARCHES: &[&str] = &[
     "granite_speech_nar",
     "funasr_nano",
     "granite5_ctc",
+    "granite_speech5_ctc",
     "medasr",
     "moss",
 ];
@@ -61,6 +63,10 @@ const KEY_LANGUAGES: &str = "general.languages";
 const KEY_CAP_STREAMING: &str = "stt.capability.streaming";
 const KEY_CAP_TRANSLATE: &str = "stt.capability.translate";
 const KEY_CAP_LANG_DETECT: &str = "stt.capability.lang_detect";
+// What transcribe-cpp's parakeet loader derives streaming from.
+const KEY_PARAKEET_CONTEXT_STYLE: &str = "stt.parakeet.encoder.att_context_style";
+const KEY_PARAKEET_CONTEXT_LEFT: &str = "stt.parakeet.encoder.att_context_left";
+const KEY_PARAKEET_CONTEXT_RIGHT: &str = "stt.parakeet.encoder.att_context_right";
 const PROBE_KEYS: &[&str] = &[
     KEY_ARCH,
     KEY_NAME,
@@ -69,6 +75,9 @@ const PROBE_KEYS: &[&str] = &[
     KEY_CAP_STREAMING,
     KEY_CAP_TRANSLATE,
     KEY_CAP_LANG_DETECT,
+    KEY_PARAKEET_CONTEXT_STYLE,
+    KEY_PARAKEET_CONTEXT_LEFT,
+    KEY_PARAKEET_CONTEXT_RIGHT,
 ];
 
 /// How confident we are that Handy can run a given model, judged from its GGUF
@@ -88,10 +97,9 @@ pub enum Compatibility {
 }
 
 /// Capabilities surfaced in the model UI. Every field is optional on purpose:
-/// `None` means "not known yet" — a community model whose header omits the key,
-/// or a field (parakeet streaming) the header parse can't determine. The UI
-/// renders that honestly as unknown, and the runtime fills it in for real once
-/// the model is loaded.
+/// `None` means "not known yet" — a community model whose header omits the
+/// key. The UI renders that honestly as unknown, and the runtime fills it in
+/// for real once the model is loaded.
 #[derive(Debug, Clone, Default, Serialize, Deserialize, Type)]
 pub struct CapabilityProbe {
     pub verdict: Compatibility,
@@ -123,25 +131,47 @@ impl CapabilityProbe {
     /// Build a probe from parsed GGUF metadata.
     ///
     /// Streaming for the parakeet family is *inferred* by transcribe-cpp's
-    /// native loader from encoder hparams rather than a flat bool, so when the
-    /// explicit `stt.capability.streaming` key is absent we leave it `None`
-    /// (unknown) and let post-load reconciliation settle it — we never guess.
+    /// native loader from encoder hparams on top of the flat
+    /// `stt.capability.streaming` bool, so it is derived here from the same
+    /// hparams (see [`parakeet_streams`]): a streaming parakeet says so
+    /// before its first load. Post-load reconciliation still has the last
+    /// word.
     pub fn from_metadata(meta: &GgufMetadata) -> Self {
         let architecture = meta.get_str(KEY_ARCH).map(str::to_string);
         let verdict = match architecture.as_deref() {
             Some(arch) if KNOWN_ARCHES.contains(&arch) => Compatibility::Compatible,
             _ => Compatibility::MaybeIncompatible,
         };
+        let mut supports_streaming = meta.get_bool(KEY_CAP_STREAMING);
+        if architecture.as_deref() == Some("parakeet") {
+            supports_streaming =
+                Some(supports_streaming.unwrap_or(false) || parakeet_streams(meta));
+        }
         CapabilityProbe {
             verdict,
             display_name: meta.get_str(KEY_NAME).map(str::to_string),
             architecture,
             variant: meta.get_str(KEY_VARIANT).map(str::to_string),
             languages: meta.get_string_array(KEY_LANGUAGES),
-            supports_streaming: meta.get_bool(KEY_CAP_STREAMING),
+            supports_streaming,
             supports_translation: meta.get_bool(KEY_CAP_TRANSLATE),
             supports_language_detect: meta.get_bool(KEY_CAP_LANG_DETECT),
         }
+    }
+}
+
+/// Whether a parakeet GGUF streams, as transcribe-cpp's loader decides it
+/// (`arch/parakeet/model.cpp`): a `chunked_limited` encoder with both
+/// attention contexts set is cache-aware streaming (nemotron), and a
+/// `chunked_limited_with_rc` one is buffered streaming (parakeet-unified; the
+/// loader refuses that style without its chunk menus). Any other is offline.
+fn parakeet_streams(meta: &GgufMetadata) -> bool {
+    match meta.get_str(KEY_PARAKEET_CONTEXT_STYLE) {
+        Some("chunked_limited") => [KEY_PARAKEET_CONTEXT_LEFT, KEY_PARAKEET_CONTEXT_RIGHT]
+            .iter()
+            .all(|key| meta.get_i64(key).is_some_and(|context| context >= 0)),
+        Some("chunked_limited_with_rc") => true,
+        _ => false,
     }
 }
 
@@ -166,6 +196,19 @@ impl CapabilityProber for GgufHeaderProber {
     }
 }
 
+/// The first read of a GGUF's header: shipping ASR models keep all of their
+/// metadata well within it.
+pub const HEADER_PREFIX: usize = 64 << 10; // 64 KiB
+/// No header is read past this.
+pub const MAX_HEADER_PREFIX: usize = 16 << 20; // 16 MiB
+
+/// The probe of a GGUF from the start of its bytes, wherever they come from
+/// (a file on the Hub is read a range at a time).
+/// [`GgufError::Truncated`] asks for more of them.
+pub fn probe_header(bytes: &[u8]) -> Result<CapabilityProbe, GgufError> {
+    gguf_meta::parse_header(bytes, PROBE_KEYS).map(|meta| CapabilityProbe::from_metadata(&meta))
+}
+
 /// Read just enough of `path` to parse its GGUF metadata header, without ever
 /// loading the (potentially multi-GB) tensor data. Grows the prefix
 /// geometrically if a header is unusually large.
@@ -174,10 +217,7 @@ fn read_header_metadata(path: &Path) -> Result<GgufMetadata, GgufError> {
     // place all of it well within the first 64 KiB, so that's the common-case
     // read. Older / community GGUFs may carry it deeper, so the loop grows the
     // prefix geometrically (jumping straight to the size the parser reports it
-    // needs) up to a hard cap.
-    const INITIAL_PREFIX: usize = 64 << 10; // 64 KiB
-    const MAX_PREFIX: usize = 16 << 20; // 16 MiB
-
+    // needs) up to a hard cap: `HEADER_PREFIX` to `MAX_HEADER_PREFIX`.
     /// Read up to `size` bytes from the start of `path`, tolerating short reads.
     fn read_prefix(path: &Path, size: usize) -> std::io::Result<Vec<u8>> {
         use std::io::Read;
@@ -196,7 +236,7 @@ fn read_header_metadata(path: &Path) -> Result<GgufMetadata, GgufError> {
         Ok(buf)
     }
 
-    let mut size = INITIAL_PREFIX;
+    let mut size = HEADER_PREFIX;
     loop {
         let buf = read_prefix(path, size).map_err(|_| GgufError::Malformed("cannot read file"))?;
         let read_len = buf.len();
@@ -207,7 +247,7 @@ fn read_header_metadata(path: &Path) -> Result<GgufMetadata, GgufError> {
                     // Hit EOF and still truncated → file shorter than its header.
                     return Err(GgufError::Malformed("file shorter than its header"));
                 }
-                let next = needed.max(size.saturating_mul(2)).min(MAX_PREFIX);
+                let next = needed.max(size.saturating_mul(2)).min(MAX_HEADER_PREFIX);
                 if next <= size {
                     return Err(GgufError::Truncated { needed });
                 }
@@ -268,6 +308,67 @@ mod tests {
         assert_eq!(
             CapabilityProbe::from_metadata(&meta).verdict,
             Compatibility::MaybeIncompatible
+        );
+    }
+
+    #[test]
+    fn a_parakeet_says_whether_it_streams_from_its_encoder() {
+        let parakeet = |kvs: Vec<(&str, GgufValue)>| {
+            let mut all = vec![("general.architecture", GgufValue::String("parakeet".into()))];
+            all.extend(kvs);
+            CapabilityProbe::from_metadata(&meta_with(all)).supports_streaming
+        };
+        let style = |style: &str| {
+            (
+                "stt.parakeet.encoder.att_context_style",
+                GgufValue::String(style.into()),
+            )
+        };
+        let context = |side: &'static str, frames: i32| (side, GgufValue::I32(frames));
+        const LEFT: &str = "stt.parakeet.encoder.att_context_left";
+        const RIGHT: &str = "stt.parakeet.encoder.att_context_right";
+
+        // Offline: no style, or full attention.
+        assert_eq!(parakeet(vec![]), Some(false));
+        assert_eq!(parakeet(vec![style("regular")]), Some(false));
+        assert_eq!(
+            parakeet(vec![style("chunked_limited"), context(LEFT, 70)]),
+            Some(false)
+        );
+        assert_eq!(
+            parakeet(vec![
+                style("chunked_limited"),
+                context(LEFT, 70),
+                context(RIGHT, -1)
+            ]),
+            Some(false)
+        );
+        // Cache-aware and buffered streaming.
+        assert_eq!(
+            parakeet(vec![
+                style("chunked_limited"),
+                context(LEFT, 70),
+                context(RIGHT, 0)
+            ]),
+            Some(true)
+        );
+        assert_eq!(parakeet(vec![style("chunked_limited_with_rc")]), Some(true));
+        // As in the loader, the encoder decides even when the flat key says no.
+        assert_eq!(
+            parakeet(vec![
+                style("chunked_limited_with_rc"),
+                ("stt.capability.streaming", GgufValue::Bool(false))
+            ]),
+            Some(true)
+        );
+        // Other architectures stay unknown without the key.
+        let whisper = meta_with(vec![(
+            "general.architecture",
+            GgufValue::String("whisper".into()),
+        )]);
+        assert_eq!(
+            CapabilityProbe::from_metadata(&whisper).supports_streaming,
+            None
         );
     }
 }

@@ -11,7 +11,7 @@ use log::{debug, error, info};
 use transcribe_cpp::{RunOptions, StreamOptions};
 
 use super::chunked::{ChunkSetup, ChunkedDecode, PendingSetup};
-use super::policy::LiveDecode;
+use super::policy::{live_decode, LiveDecode, ModelTraits};
 use super::{
     emit_stream_text, join_chunks, lock_perf, run_setup, PreviewScript, RunOutcome, RunSetup,
     StreamFinalizeReply, StreamPerf, TranscriptionManager,
@@ -77,8 +77,19 @@ impl<'a> LiveSession<'a> {
                 // A stream's language is fixed before any audio, so it can't
                 // be detected; a detect plan falls back.
                 let setup = tm.setup_for(info, &settings, &plan, &[]);
-                let stream = StreamSession::begin(tm, info, &settings, &setup, model_id)?;
-                LiveDecoder::Stream(stream, Box::new(setup))
+                match StreamSession::begin(tm, info, &settings, &setup, model_id) {
+                    Some(stream) => LiveDecoder::Stream(stream, Box::new(setup)),
+                    // The model says it streams but the stream wouldn't
+                    // start: decode it live as a model that can't stream is.
+                    None => {
+                        let traits = ModelTraits {
+                            streaming: false,
+                            ..ModelTraits::of(info)
+                        };
+                        let mode = live_decode(traits, settings.long_form_chunking);
+                        return Self::begin(tm, mode, info, model_id);
+                    }
+                }
             }
             LiveDecode::Chunked => {
                 info!("Live long-form chunking started (model '{}')", model_id);
