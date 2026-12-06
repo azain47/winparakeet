@@ -12,6 +12,8 @@
 # --test builds the Rust unit tests for Windows and runs them there, through
 # WSL's interop, so the Windows-only tests run too (CI tests on Linux). FILTER
 # picks tests by name, as in `cargo test FILTER`.
+# WINPARAKEET_OUT=<dir> lays the app out there instead of dist-windows/, and
+# leaves a running WinParakeet alone: a trial build next to the one in use.
 #
 # One-time requirements inside WSL:
 #   rustup target add x86_64-pc-windows-msvc
@@ -137,11 +139,14 @@ if [[ "$CHECK_ONLY" == 1 ]]; then
 fi
 if [[ "$TEST_ONLY" == 1 ]]; then
     echo "==> Testing ($TARGET, target dir $CARGO_TARGET_DIR)"
-    # Release, like --check. transcribe-cpp-sys stages its DLLs next to the
-    # test binary, and WSL starts the .exe as a Windows process.
+    # Release, like --check. WSL starts the .exe as a Windows process, which
+    # needs the engine's DLLs beside it: since Cargo 1.100's build-dir layout
+    # they are no longer staged there, and without them the tests exit at
+    # once, printing nothing.
     tests="$(cd src-tauri && cargo test --release --target "$TARGET" --lib --no-run \
         --message-format=json-render-diagnostics |
         jq -r 'select(.profile.test == true and .executable != null) | .executable')"
+    cp src-tauri/transcribe-libs/*.dll "$(dirname "$tests")/"
     "$tests" "${TEST_FILTER[@]}"
     exit
 fi
@@ -150,11 +155,11 @@ bun install --frozen-lockfile
 echo "==> Building ($TARGET, target dir $CARGO_TARGET_DIR)"
 bun tauri build --target "$TARGET" --no-bundle
 
-OUT="$REPO/dist-windows"
+OUT="${WINPARAKEET_OUT:-$REPO/dist-windows}"
 EXE="$CARGO_TARGET_DIR/$TARGET/release/winparakeet.exe"
 # A running copy keeps the exe and its DLLs locked. One running as administrator
 # can only be closed from an elevated shell.
-if command -v taskkill.exe >/dev/null && tasklist.exe /FI "IMAGENAME eq winparakeet.exe" 2>/dev/null | grep -qi winparakeet.exe; then
+if [[ -z "${WINPARAKEET_OUT:-}" ]] && command -v taskkill.exe >/dev/null && tasklist.exe /FI "IMAGENAME eq winparakeet.exe" 2>/dev/null | grep -qi winparakeet.exe; then
     taskkill.exe /IM winparakeet.exe /F >/dev/null || {
         echo "error: couldn't close the running WinParakeet; quit it from the tray (or run this from an elevated terminal) and build again" >&2
         exit 1
